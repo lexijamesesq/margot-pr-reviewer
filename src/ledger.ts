@@ -247,6 +247,31 @@ export function prepareFindings(cards: Card[], scope: RoundScope): void {
     throw new Error("Standing card did not complete");
 }
 
+/** A fresh ruling may cite the standing key instead of its verification ID.
+ * Resolve only unambiguous, reviewer-generated requests. Keep every ruling so
+ * a key and its verification ID together still fail duplicate validation. */
+export function resolveVerificationIds(cards: Card[], voice: Voice): Voice {
+  if (voice.outcome === "ERROR") return voice;
+  const findings = cards.flatMap((card) => card.findings);
+  const ids = new Set(findings.map((f) => f.id));
+  const aliases = new Map<string, string>();
+  const seen = new Set<string>();
+  for (const { ledger, id, tag, unconfirmed } of findings) {
+    if (!ledger || ids.has(ledger)) continue;
+    if (seen.has(ledger)) {
+      aliases.delete(ledger);
+      continue;
+    }
+    seen.add(ledger);
+    if (tag === "issue" && unconfirmed && id === `verify-${ledger}`) aliases.set(ledger, id);
+  }
+  if (!aliases.size) return voice;
+  return {
+    ...voice,
+    dispositions: voice.dispositions.map((d) => ({ ...d, id: aliases.get(d.id) ?? d.id })),
+  };
+}
+
 export function nextLedger(
   scope: RoundScope,
   cards: Card[],

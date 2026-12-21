@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2
+
+- Accept a prior finding key in a fresh verdict when it uniquely identifies a request to verify a fix. Missing, ambiguous or duplicate rulings still block publication. Saved reviews and merge policy are unchanged.
+
 ## 0.13.1
 
 - Stop reading a check run back from GitHub straight after writing it. The triage check and the review check were each read once, within about a second, with no retry, and a "not found" or stale answer failed the whole publication even though the write had succeeded. The id of each check is now recorded from the validated write response, so later writes and cleanup can find the check the run opened; each still reads it through the ownership guard first. The triage check is still authenticated by the review job that consumes it, and the ownership guard still runs before each later write.

@@ -5,6 +5,7 @@ import {
   evidenceHash,
   nextLedger,
   prepareFindings,
+  resolveVerificationIds,
   roundScope,
   savedAdherence,
   selectLedgerReview,
@@ -412,6 +413,7 @@ export async function review(
                 ),
               ),
             );
+            voice = resolveVerificationIds(cards, voice);
             validateVoice(cards, voice);
             stage = stages.templateGate;
             requireRiskLine(voice);
